@@ -7,7 +7,7 @@ import { SPECIES, RARITIES, REGIONS } from './data/species.js';
 import { BADGES, SEAS, COUNTRY_SEA, DIVE_TAGS, SUITS } from './data/badges.js';
 import { COUNTRIES } from './data/countries.js';
 
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 
 // ── Utilitats ────────────────────────────────────────────────
 const $ = (s, el = document) => el.querySelector(s);
@@ -110,7 +110,7 @@ function spCard(sp, D, { isNew = false, compact = false } = {}) {
   return `<button class="sp-card ${unlocked ? '' : 'locked'} ${isNew ? 'new' : ''}" data-r="${sp.r}" data-sp="${esc(sp.id)}" type="button">
     ${compact ? '' : `<span class="num">#${String(sp.idx).padStart(3, '0')}</span>`}
     ${D.bucket.has(sp.id) ? '<span class="star">⭐</span>' : ''}
-    <span class="emo">${unlocked && media.list('sp:' + sp.id)[0] ? `<img src="${esc(media.list('sp:' + sp.id)[0].src)}" alt="">` : esc(sp.e || '🐟')}</span>
+    <span class="emo">${esc(sp.e || '🐟')}</span>
     <span class="nm">${esc(sp.n)}</span>
     <span class="rt">${r.icon} ${r.name}</span>
   </button>`;
