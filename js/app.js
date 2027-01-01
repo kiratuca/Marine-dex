@@ -31,7 +31,7 @@ const SEA_REG = { med: ['med'], atl: ['atl'], roig: ['roig', 'glob'], carib: ['c
 // ── Estat derivat ────────────────────────────────────────────
 function derive() {
   const custom = store.list('species').map(s => ({ ...s, custom: true, reg: s.reg || [], f: s.f || [] }));
-  const species = [...SPECIES, ...custom];
+  const species = [...SPECIES, ...custom].sort((a, b) => a.r - b.r); // per raresa: comú → llegendari
   const spMap = Object.fromEntries(species.map((s, i) => [s.id, { ...s, idx: i + 1 }]));
   const dives = store.list('dives').sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
   const diveNo = new Map(dives.map((d, i) => [d.id, i + 1]));
