@@ -110,7 +110,7 @@ function spCard(sp, D, { isNew = false, compact = false } = {}) {
   return `<button class="sp-card ${unlocked ? '' : 'locked'} ${isNew ? 'new' : ''}" data-r="${sp.r}" data-sp="${esc(sp.id)}" type="button">
     ${compact ? '' : `<span class="num">#${String(sp.idx).padStart(3, '0')}</span>`}
     ${D.bucket.has(sp.id) ? '<span class="star">⭐</span>' : ''}
-    <span class="emo">${esc(sp.e || '🐟')}</span>
+    <span class="emo">${unlocked && media.list('sp:' + sp.id)[0] ? `<img src="${esc(media.list('sp:' + sp.id)[0].src)}" alt="">` : esc(sp.e || '🐟')}</span>
     <span class="nm">${esc(sp.n)}</span>
     <span class="rt">${r.icon} ${r.name}</span>
   </button>`;
@@ -286,6 +286,9 @@ function speciesSheet(id, { justUnlocked = false } = {}) {
       ${sp.s ? `<div class="sci">${esc(sp.s)}</div>` : ''}
       <span class="rtag" style="color:${r.color}">${r.icon} ${r.name}</span>
     </div>
+    ${s ? `<h3 style="margin:4px 0 10px">📷 Les nostres fotos</h3>
+    <div class="photo-grid" id="phGrid"></div><p class="form-err" id="phErr"></p>
+    <label class="btn block" style="cursor:pointer;margin-bottom:16px">＋ Afegir foto<input type="file" accept="image/*" multiple id="phIn" hidden></label>` : ''}
     ${body}
     <div class="actions">
       ${s ? `<button class="btn block ${wish ? 'aqua' : ''}" id="spWish">${wish ? '⭐ A la llista de desitjos' : '☆ Afegir a desitjos'}</button>` : ''}
@@ -293,6 +296,7 @@ function speciesSheet(id, { justUnlocked = false } = {}) {
       ${sp.custom ? `<button class="btn danger block" id="spDelete">Eliminar espècie personalitzada</button>` : ''}
     </div>
   `, el => {
+    if (s) bindPhotos(el, 'sp:' + id);
     $('#spUnlock', el)?.addEventListener('click', () => {
       const before = earnedBadges(computeStats(derive())).map(b => b.id);
       store.put('unlocks', id, { date: today() });
@@ -419,7 +423,7 @@ function bindPhotos(el, diveId) {
   let localErr = '', off = null;
   const draw = () => {
     if (!grid.isConnected) { off?.(); return; }
-    grid.innerHTML = media.list(diveId).map(p => `<button type="button" data-ph="${esc(p.id)}"><img src="${esc(p.src)}" alt="Foto de la immersió">${p.pending ? '<i title="Pendent de pujar">⏳</i>' : ''}</button>`).join('');
+    grid.innerHTML = media.list(diveId).map(p => `<button type="button" data-ph="${esc(p.id)}"><img src="${esc(p.src)}" alt="Foto">${p.pending ? '<i title="Pendent de pujar">⏳</i>' : ''}</button>`).join('');
     errEl.textContent = localErr || media.error;
   };
   off = media.subscribe(draw);
@@ -819,5 +823,6 @@ function render() {
 $('#fab').addEventListener('click', () => diveForm());
 window.addEventListener('hashchange', route);
 store.subscribe(render);
+media.subscribe(render);
 route();
 startSync();
