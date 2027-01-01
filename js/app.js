@@ -2,11 +2,12 @@
 //  MARINE-DEX · Aplicació principal
 // ═══════════════════════════════════════════════════════════
 import { store, startSync, uid } from './store.js';
+import { media } from './media.js';
 import { SPECIES, RARITIES, REGIONS } from './data/species.js';
 import { BADGES, SEAS, COUNTRY_SEA, DIVE_TAGS, SUITS } from './data/badges.js';
 import { COUNTRIES } from './data/countries.js';
 
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.2.0';
 
 // ── Utilitats ────────────────────────────────────────────────
 const $ = (s, el = document) => el.querySelector(s);
@@ -393,6 +394,11 @@ function diveSheet(id) {
       <div class="fact"><small>Ploms</small><span>${d.weights != null ? fmtNum(d.weights) + ' kg' : '—'}</span></div>
       ${tags.length ? `<div class="fact wide"><small>Tipus</small><span>${tags.map(t => t.icon + ' ' + t.label).join(' · ')}</span></div>` : ''}
     </div>
+    <h3 style="margin:4px 0 10px">📷 Fotos i vídeos</h3>
+    <div class="photo-grid" id="phGrid"></div>
+    <p class="form-err" id="phErr"></p>
+    <div class="btn-row" style="margin-bottom:18px"><label class="btn" style="cursor:pointer">＋ Afegir fotos<input type="file" accept="image/*" multiple id="phIn" hidden></label>
+      ${/^https?:\/\//i.test(d.video || '') ? `<a class="btn" href="${esc(d.video)}" target="_blank" rel="noopener">🎬 Veure vídeos</a>` : ''}</div>
     <h3 style="margin:4px 0 10px">Animals vistos (${sps.length})</h3>
     ${sps.length ? `<div class="dex-grid">${sps.map(s => spCard(s, D)).join('')}</div>` : '<p class="muted">Cap animal registrat.</p>'}
     ${d.notes ? `<h3 style="margin:20px 0 10px">Notes</h3><div class="card notes">${esc(d.notes)}</div>` : ''}
@@ -401,8 +407,44 @@ function diveSheet(id) {
       <button class="btn danger" id="dvDel">🗑️ Eliminar</button>
     </div>
   `, el => {
+    bindPhotos(el, id);
     $('#dvEdit', el).addEventListener('click', () => diveForm(id));
-    confirmBtn($('#dvDel', el), () => { store.remove('dives', id); closeSheet(); toast('Immersió eliminada'); });
+    confirmBtn($('#dvDel', el), () => { media.list(id).forEach(p => media.remove(p.id)); store.remove('dives', id); closeSheet(); toast('Immersió eliminada'); });
+  });
+}
+
+// ── Fotos d'una immersió ─────────────────────────────────────
+function bindPhotos(el, diveId) {
+  const grid = $('#phGrid', el), errEl = $('#phErr', el);
+  let localErr = '', off = null;
+  const draw = () => {
+    if (!grid.isConnected) { off?.(); return; }
+    grid.innerHTML = media.list(diveId).map(p => `<button type="button" data-ph="${esc(p.id)}"><img src="${esc(p.src)}" alt="Foto de la immersió">${p.pending ? '<i title="Pendent de pujar">⏳</i>' : ''}</button>`).join('');
+    errEl.textContent = localErr || media.error;
+  };
+  off = media.subscribe(draw);
+  draw();
+  $('#phIn', el).addEventListener('change', async e => {
+    const files = [...e.target.files];
+    e.target.value = '';
+    localErr = '';
+    for (const [i, file] of files.entries()) {
+      toast(`Comprimint foto ${i + 1} de ${files.length}…`);
+      try { await media.add(diveId, file); }
+      catch { localErr = 'Alguna foto no s\'ha pogut afegir.'; }
+    }
+    draw();
+  });
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('[data-ph]'); if (!b) return;
+    const p = media.list(diveId).find(x => x.id === b.dataset.ph); if (!p) return;
+    const box = document.createElement('div');
+    box.className = 'photo-view';
+    box.innerHTML = `<img src="${esc(p.src)}" alt=""><div class="btn-row"><button type="button" class="btn danger">🗑️ Eliminar</button><button type="button" class="btn">Tancar</button></div>`;
+    const [del, close] = $$('button', box);
+    close.addEventListener('click', () => box.remove());
+    confirmBtn(del, () => { media.remove(p.id); box.remove(); });
+    document.body.append(box);
   });
 }
 
@@ -455,6 +497,7 @@ function diveForm(id) {
         <div class="picker" id="picker"></div>
       </div>
 
+      <div class="field"><label>Enllaç als vídeos</label><input type="url" name="video" value="${esc(v.video || '')}" placeholder="Enganxa l'enllaç de Google Fotos, Drive, YouTube…"></div>
       <div class="field"><label>Notes</label><textarea name="notes" placeholder="Corrent, visibilitat, companys, anècdotes…">${esc(v.notes)}</textarea></div>
       <div class="form-err" id="dvErr"></div>
       <div class="sticky-save"><button class="btn primary block" type="submit">${old ? 'Guardar canvis' : 'Guardar immersió'}</button></div>
@@ -514,7 +557,7 @@ function diveForm(id) {
         time: Math.max(num(f.timeL.value), num(f.timeS.value)), // per a estadístiques i insígnies
         depth: num(f.depth.value), temp: num(f.temp.value),
         suit: f.suit.value, weights: num(f.weights.value), tags: [...tags], species: [...sel],
-        notes: f.notes.value.trim(), createdAt: old?.createdAt || Date.now(),
+        notes: f.notes.value.trim(), video: f.video.value.trim(), createdAt: old?.createdAt || Date.now(),
       };
       const did = id || uid();
       store.put('dives', did, rec);

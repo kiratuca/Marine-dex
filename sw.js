@@ -3,14 +3,14 @@
 //  ⚠️ Cada cop que pugis canvis a GitHub, augmenta VERSION
 //     perquè els mòbils descarreguin la versió nova.
 // ─────────────────────────────────────────────────────────────
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = 'marinedex-' + VERSION;
 const RUNTIME = 'marinedex-runtime';
 
 const CORE = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css',
-  './js/app.js', './js/store.js', './js/config.js',
+  './js/app.js', './js/store.js', './js/media.js', './js/config.js',
   './js/data/species.js', './js/data/badges.js', './js/data/countries.js',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/topojson-client.min.js',
   './data/world-50m.json',

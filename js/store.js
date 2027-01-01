@@ -40,6 +40,10 @@ function emit() {
   emitTimer = setTimeout(() => listeners.forEach(fn => fn()), 30);
 }
 
+// Avisa altres mòduls (fotos) quan es connecta o desconnecta Firebase
+const backendListeners = new Set();
+export function onBackend(fn) { backendListeners.add(fn); if (fb) fn(fb); }
+
 // ── API pública ──────────────────────────────────────────────
 export const store = {
   subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
@@ -112,7 +116,7 @@ export async function startSync() {
     const app = appMod.getApps().find(a => a.name === name) || appMod.initializeApp(cfg.firebase, name);
     const db = fs.getFirestore(app);
     if (cfg.emulator) { try { const [h, port] = cfg.emulator.split(':'); fs.connectFirestoreEmulator(db, h, +port); } catch {} } // només per proves
-    fb = { db, doc: fs.doc, setDoc: fs.setDoc, collection: fs.collection, onSnapshot: fs.onSnapshot, book: cfg.book || 'default' };
+    fb = { db, doc: fs.doc, setDoc: fs.setDoc, collection: fs.collection, onSnapshot: fs.onSnapshot, query: fs.query, where: fs.where, book: cfg.book || 'default' };
 
     for (const col of COLLECTIONS) {
       const ref = fs.collection(db, 'books', fb.book, col);
@@ -130,6 +134,7 @@ export async function startSync() {
       }, err => { console.warn(err); setStatus('error', err.code === 'permission-denied' ? 'Permís denegat: revisa les regles i el codi secret.' : err.message); }));
     }
     flush();
+    backendListeners.forEach(fn => fn(fb));
   } catch (e) {
     console.warn('Sync no disponible', e);
     fb = null;
@@ -165,6 +170,7 @@ function flush() {
 
 function restartSync() {
   unsubs.forEach(u => u()); unsubs = []; fb = null;
+  backendListeners.forEach(fn => fn(null));
   startSync();
 }
 
