@@ -7,7 +7,7 @@ import { SPECIES, RARITIES, REGIONS } from './data/species.js';
 import { BADGES, SEAS, COUNTRY_SEA, DIVE_TAGS, SUITS } from './data/badges.js';
 import { COUNTRIES } from './data/countries.js';
 
-const APP_VERSION = '1.2.0';
+const APP_VERSION = '1.3.0';
 
 // ── Utilitats ────────────────────────────────────────────────
 const $ = (s, el = document) => el.querySelector(s);
@@ -773,7 +773,12 @@ function settingsSheet() {
     });
     $('#impIn', el).addEventListener('change', async e => {
       const file = e.target.files[0]; if (!file) return;
-      try { const n = store.importJSON(await file.text()); toast(`Importats ${n} registres ✅`); }
+      try {
+        const text = await file.text();
+        const n = store.importJSON(text);
+        const m = await media.importPhotos(JSON.parse(text).photos || []);
+        toast(`Importats ${n} registres${m ? ` i ${m} fotos` : ''} ✅`);
+      }
       catch { toast('⚠️ El fitxer no és vàlid'); }
     });
     $('#instBtn', el)?.addEventListener('click', async () => { installPrompt.prompt(); await installPrompt.userChoice; installPrompt = null; settingsSheet(); });

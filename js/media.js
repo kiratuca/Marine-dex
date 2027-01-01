@@ -110,6 +110,19 @@ export const media = {
     const rec = { id: uid(), diveId, src: await compress(file), createdAt: now, _u: now, pending: true };
     await save(rec); emit(); upload(rec);
   },
+  async importPhotos(list) {
+    await ready;
+    let n = 0;
+    for (const p of list) {
+      const old = photos.get(p.id);
+      if (old && (old._u || 0) >= (p._u || 0)) continue; // no recupera fotos ja esborrades
+      if (!p.id || !p.diveId || !/^data:image\//.test(p.src || '') || p.src.length > MAX_CHARS) continue;
+      const rec = { id: p.id, diveId: p.diveId, src: p.src, createdAt: p.createdAt || Date.now(), _u: p._u || Date.now(), pending: true };
+      await save(rec); upload(rec); n++;
+    }
+    emit();
+    return n;
+  },
   async remove(id) {
     const old = photos.get(id); if (!old) return;
     const rec = { id, diveId: old.diveId, _d: true, _u: Date.now(), pending: true };
