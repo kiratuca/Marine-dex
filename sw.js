@@ -3,7 +3,7 @@
 //  ⚠️ Cada cop que pugis canvis a GitHub, augmenta VERSION
 //     perquè els mòbils descarreguin la versió nova.
 // ─────────────────────────────────────────────────────────────
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.1.0';
 const CACHE = 'marinedex-' + VERSION;
 const RUNTIME = 'marinedex-runtime';
 

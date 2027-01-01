@@ -6,7 +6,7 @@ import { SPECIES, RARITIES, REGIONS } from './data/species.js';
 import { BADGES, SEAS, COUNTRY_SEA, DIVE_TAGS, SUITS } from './data/badges.js';
 import { COUNTRIES } from './data/countries.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 
 // ── Utilitats ────────────────────────────────────────────────
 const $ = (s, el = document) => el.querySelector(s);
@@ -115,6 +115,9 @@ function spCard(sp, D, { isNew = false, compact = false } = {}) {
   </button>`;
 }
 
+// Temps de fons de cadascú; les immersions antigues només tenen "time"
+const timeOf = (d, k) => (d.timeL == null && d.timeS == null) ? d.time : d[k];
+
 function diveRow(d, D) {
   const sp = (d.species || []).map(id => D.spMap[id]?.e).filter(Boolean);
   const tags = (d.tags || []).map(t => DIVE_TAGS.find(x => x.id === t)?.icon).filter(Boolean).join(' ');
@@ -124,7 +127,7 @@ function diveRow(d, D) {
       <h3>${esc(d.site || 'Sense nom')}</h3>
       <div class="meta">${flag(d.country)} ${esc(cName(d.country))} · ${fmtDate(d.date)} ${tags ? '· ' + tags : ''}</div>
       <div class="nums">
-        <span>⬇️ ${fmtNum(d.depth)} m</span><span>⏱️ ${fmtNum(d.time)} min</span>${d.temp != null ? `<span>🌡️ ${fmtNum(d.temp)} °C</span>` : ''}
+        <span>⬇️ ${fmtNum(d.depth)} m</span><span>⏱️ L ${fmtNum(timeOf(d, 'timeL'))} · S ${fmtNum(timeOf(d, 'timeS'))} min</span>${d.temp != null ? `<span>🌡️ ${fmtNum(d.temp)} °C</span>` : ''}
       </div>
       ${sp.length ? `<div class="emos">${sp.slice(0, 12).join('')}${sp.length > 12 ? ` <small class="muted">+${sp.length - 12}</small>` : ''}</div>` : ''}
     </div>
@@ -380,7 +383,8 @@ function diveSheet(id) {
       <div class="muted">${flag(d.country)} ${esc(cName(d.country))}${d.sea ? ' · ' + esc(SEAS[d.sea] || '') : ''}</div>
       <div class="dive-stats">
         <div><b>${fmtNum(d.depth)}</b><small>m màx</small></div>
-        <div><b>${fmtNum(d.time)}</b><small>min fons</small></div>
+        <div><b>${fmtNum(timeOf(d, 'timeL'))}</b><small>min Laura</small></div>
+        <div><b>${fmtNum(timeOf(d, 'timeS'))}</b><small>min Sergi</small></div>
         <div><b>${fmtNum(d.temp)}</b><small>°C aigua</small></div>
       </div>
     </div>
@@ -430,8 +434,11 @@ function diveForm(id) {
         <datalist id="sitesList">${sites.map(s => `<option value="${esc(s)}">`).join('')}</datalist></div>
       <div class="field"><label>Mar / regió</label>
         <select name="sea"><option value="">—</option>${Object.entries(SEAS).map(([k, l]) => opt(k, l, v.sea)).join('')}</select></div>
-      <div class="grid3">
-        <div class="field"><label>Temps fons <span class="req">*</span></label><div class="unit"><input name="time" inputmode="numeric" value="${nOrEmpty(v.time)}" placeholder="45"><em>min</em></div></div>
+      <div class="grid2">
+        <div class="field"><label>Temps fons Laura <span class="req">*</span></label><div class="unit"><input name="timeL" inputmode="numeric" value="${nOrEmpty(timeOf(v, 'timeL'))}" placeholder="45"><em>min</em></div></div>
+        <div class="field"><label>Temps fons Sergi <span class="req">*</span></label><div class="unit"><input name="timeS" inputmode="numeric" value="${nOrEmpty(timeOf(v, 'timeS'))}" placeholder="45"><em>min</em></div></div>
+      </div>
+      <div class="grid2">
         <div class="field"><label>Prof. màx <span class="req">*</span></label><div class="unit"><input name="depth" inputmode="decimal" value="${nOrEmpty(v.depth)}" placeholder="18"><em>m</em></div></div>
         <div class="field"><label>Temp. aigua</label><div class="unit"><input name="temp" inputmode="decimal" value="${nOrEmpty(v.temp)}" placeholder="22"><em>°C</em></div></div>
       </div>
@@ -494,7 +501,7 @@ function diveForm(id) {
     f.addEventListener('submit', e => {
       e.preventDefault();
       $$('.invalid', f).forEach(x => x.classList.remove('invalid'));
-      const req = ['date', 'country', 'site', 'time', 'depth'].filter(k => !String(f[k].value).trim() || (['time', 'depth'].includes(k) && num(f[k].value) == null));
+      const req = ['date', 'country', 'site', 'timeL', 'timeS', 'depth'].filter(k => !String(f[k].value).trim() || (['timeL', 'timeS', 'depth'].includes(k) && num(f[k].value) == null));
       if (req.length) { req.forEach(k => f[k].classList.add('invalid')); $('#dvErr').textContent = 'Omple els camps obligatoris marcats en vermell.'; f[req[0]].focus(); return; }
 
       const D0 = derive();
@@ -503,7 +510,9 @@ function diveForm(id) {
 
       const rec = {
         date: f.date.value, country: f.country.value, sea: f.sea.value, site: f.site.value.trim(),
-        time: num(f.time.value), depth: num(f.depth.value), temp: num(f.temp.value),
+        timeL: num(f.timeL.value), timeS: num(f.timeS.value),
+        time: Math.max(num(f.timeL.value), num(f.timeS.value)), // per a estadístiques i insígnies
+        depth: num(f.depth.value), temp: num(f.temp.value),
         suit: f.suit.value, weights: num(f.weights.value), tags: [...tags], species: [...sel],
         notes: f.notes.value.trim(), createdAt: old?.createdAt || Date.now(),
       };
