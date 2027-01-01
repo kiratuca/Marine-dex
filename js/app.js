@@ -3,11 +3,12 @@
 // ═══════════════════════════════════════════════════════════
 import { store, startSync, uid } from './store.js';
 import { media } from './media.js';
+import { CURIOSITATS } from './data/curiositats.js';
 import { SPECIES, RARITIES, REGIONS } from './data/species.js';
 import { BADGES, SEAS, COUNTRY_SEA, DIVE_TAGS, SUITS } from './data/badges.js';
 import { COUNTRIES } from './data/countries.js';
 
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.4.0';
 
 // ── Utilitats ────────────────────────────────────────────────
 const $ = (s, el = document) => el.querySelector(s);
@@ -30,7 +31,7 @@ const SEA_REG = { med: ['med'], atl: ['atl'], roig: ['roig', 'glob'], carib: ['c
 
 // ── Estat derivat ────────────────────────────────────────────
 function derive() {
-  const custom = store.list('species').map(s => ({ ...s, custom: true, reg: s.reg || [], f: s.f || [] }));
+  const custom = store.list('species').map(s => ({ ...s, custom: true, reg: s.reg || [], f: s.f?.length ? s.f : CURIOSITATS[s.id] || [] }));
   const species = [...SPECIES, ...custom].sort((a, b) => a.r - b.r); // per raresa: comú → llegendari
   const spMap = Object.fromEntries(species.map((s, i) => [s.id, { ...s, idx: i + 1 }]));
   const dives = store.list('dives').sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.createdAt || 0) - (b.createdAt || 0));
@@ -290,6 +291,9 @@ function speciesSheet(id, { justUnlocked = false } = {}) {
     <div class="photo-grid" id="phGrid"></div><p class="form-err" id="phErr"></p>
     <label class="btn block" style="cursor:pointer;margin-bottom:16px">＋ Afegir foto<input type="file" accept="image/*" multiple id="phIn" hidden></label>` : ''}
     ${body}
+    ${s ? `<h3 style="margin:20px 0 10px">📝 Les nostres notes</h3>
+    <div class="form"><div class="field"><textarea id="spNote" placeholder="On el vau veure, què feia…">${esc(store.get('unlocks', id)?.note || '')}</textarea></div>
+    <button class="btn block" type="button" id="spNoteSave" style="margin-bottom:12px">Guardar nota</button></div>` : ''}
     <div class="actions">
       ${s ? `<button class="btn block ${wish ? 'aqua' : ''}" id="spWish">${wish ? '⭐ A la llista de desitjos' : '☆ Afegir a desitjos'}</button>` : ''}
       ${s && s.manual && !s.dives.length ? `<button class="btn ghost block small" id="spRelock">Tornar a bloquejar</button>` : ''}
@@ -297,6 +301,11 @@ function speciesSheet(id, { justUnlocked = false } = {}) {
     </div>
   `, el => {
     if (s) bindPhotos(el, 'sp:' + id);
+    $('#spNoteSave', el)?.addEventListener('click', () => {
+      // La nota es guarda amb el desbloqueig de l'animal, així se sincronitza
+      store.put('unlocks', id, { ...store.get('unlocks', id), note: $('#spNote', el).value.trim() });
+      toast('Nota guardada ✅');
+    });
     $('#spUnlock', el)?.addEventListener('click', () => {
       const before = earnedBadges(computeStats(derive())).map(b => b.id);
       store.put('unlocks', id, { date: today() });

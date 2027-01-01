@@ -1,0 +1,21 @@
+// Curiositats de les espècies afegides pel fitxer d'importació
+export const CURIOSITATS = {
+  'estrella-granulada': ['Pot passar dels 30 cm.', 'Els joves tenen els braços més marcats i semblen una altra espècie.'],
+  'comatula': ['És parent de les estrelles de mar, d\'un grup amb centenars de milions d\'anys d\'història.', 'Pot caminar sobre el fons i algunes neden movent els braços.'],
+  'ballesta-dents-vermelles': ['Té les dents vermelles de veritat.', 'Quan s\'espanta s\'encasta en una escletxa i només se li veu la cua.'],
+  'serp-ratllada': ['És amfíbia: surt a terra a descansar, fer la digestió i pondre els ous.', 'El verí és molt potent, però rarament mossega.'],
+  'pallasso-clark': ['Neixen mascles; la femella dominant és un mascle que ha canviat de sexe.', 'Una capa de mucositat el protegeix de les picades de l\'anemone.'],
+  'anemone-bombolla': ['Les puntes dels tentacles sovint s\'inflen com bombolles.', 'Es pot dividir en dues i formar colònies.'],
+  'tortuga-carei': ['Amb el bec punxegut treu esponges de les escletxes.', 'Està en perill crític d\'extinció.'],
+  'peix-bandera': ['Forma grans bancs a mitja aigua per menjar plàncton.', 'Sembla l\'ídol morisc, però és un peix papallona.'],
+  'dard-de-foc': ['Sura sobre el seu cau i s\'hi fica de cop si s\'espanta.', 'Sovint viu en parella.'],
+  'globus-mapa': ['Té una toxina molt potent, la tetrodotoxina.', 'Els dibuixos de laberint varien d\'un individu a l\'altre.'],
+  'pop-de-dia': ['Caça de dia i canvia de color i textura en un instant.', 'Com tots els pops, té tres cors.'],
+  'peix-gat-ratllat': ['Els joves neden en boles molt compactes.', 'Les espines de les aletes són verinoses: no es toca.'],
+  'pallasso-maurici': ['Només es troba a Maurici i els voltants.', 'Viu tota la vida vinculat a una anemone.'],
+  'cranc-porcellana': ['No és un cranc autèntic: és més proper als ermitans.', 'Filtra plàncton amb unes peces de la boca en forma de ventall.'],
+  'angel-emperador': ['El juvenil és blau fosc amb cercles blancs i sembla un altre peix.'],
+  'catalufa': ['Pot canviar de platejat a vermell en segons.', 'Els ulls grossos li serveixen per caçar de nit.'],
+  'peix-erico': ['S\'infla empassant aigua i les punxes queden dretes.', 'Les dents formen un bec capaç de trencar closques.'],
+  'anemone-catifa': ['És plana, amb tentacles curts i enganxosos.', 'Dona refugi a peixos pallasso i crancs porcellana.'],
+};

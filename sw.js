@@ -3,7 +3,7 @@
 //  ⚠️ Cada cop que pugis canvis a GitHub, augmenta VERSION
 //     perquè els mòbils descarreguin la versió nova.
 // ─────────────────────────────────────────────────────────────
-const VERSION = 'v1.3.1';
+const VERSION = 'v1.4.0';
 const CACHE = 'marinedex-' + VERSION;
 const RUNTIME = 'marinedex-runtime';
 
@@ -11,7 +11,7 @@ const CORE = [
   './', './index.html', './manifest.webmanifest',
   './css/styles.css',
   './js/app.js', './js/store.js', './js/media.js', './js/config.js',
-  './js/data/species.js', './js/data/badges.js', './js/data/countries.js',
+  './js/data/species.js', './js/data/curiositats.js', './js/data/badges.js', './js/data/countries.js',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/topojson-client.min.js',
   './data/world-50m.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png',
